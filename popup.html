@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>People I Know</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="header">
+    <h1>People I Know</h1>
+    <span id="count" class="count">0</span>
+  </div>
+  <input type="text" id="search" placeholder="Search by name..." autofocus>
+  <div id="list" class="list"></div>
+  <div id="empty" class="empty" style="display:none;">
+    <p>No one marked yet.</p>
+    <p class="hint">Visit LinkedIn and click ✓ next to someone's name to mark them.</p>
+  </div>
+  <div id="no-results" class="empty" style="display:none;">
+    <p>No matches found.</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

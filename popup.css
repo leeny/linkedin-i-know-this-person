@@ -1,0 +1,132 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  max-height: 500px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  color: #333;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.count {
+  background-color: #4caf50;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  min-width: 24px;
+  text-align: center;
+}
+
+input#search {
+  margin: 10px 16px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input#search:focus {
+  border-color: #4caf50;
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 380px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.1s;
+}
+
+.person:hover {
+  background-color: #f8fdf8;
+}
+
+.person-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.person-name {
+  font-weight: 500;
+  color: #333;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.person-name:hover {
+  color: #2e7d32;
+  text-decoration: underline;
+}
+
+.person-slug {
+  font-size: 11px;
+  color: #999;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.remove-btn {
+  all: unset;
+  cursor: pointer;
+  color: #ccc;
+  font-size: 18px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: color 0.15s, background-color 0.15s;
+  flex-shrink: 0;
+}
+
+.remove-btn:hover {
+  color: #e53935;
+  background-color: rgba(229, 57, 53, 0.08);
+}
+
+.empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: #999;
+}
+
+.empty p {
+  margin-bottom: 8px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #bbb;
+}
