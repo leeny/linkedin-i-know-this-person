@@ -1,5 +1,7 @@
 # LinkedIn — I Know This Person
 
+![I Know This Person](promo.png)
+
 A Chrome extension that helps you keep track of which people on LinkedIn you actually know in real life.
 
 ## What it does
