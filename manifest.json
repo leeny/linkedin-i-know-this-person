@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LinkedIn — I Know This Person",
-  "version": "1.1.9",
+  "version": "1.3.1",
   "description": "Mark people you actually know on LinkedIn. Green badges, sorted to the top.",
   "permissions": ["storage"],
   "action": {

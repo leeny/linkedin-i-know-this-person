@@ -10,8 +10,8 @@
   let scanTimeout = null;
   let lastUrl = location.href;
 
-  function debugLog(_msg) {
-    // no-op in production
+  function debugLog(msg) {
+    console.log("[LIKP] " + msg);
   }
 
   // --- Storage ---
@@ -316,6 +316,26 @@
     sortKnownToTop();
   }
 
+  // --- Primary slug detection ---
+  // The primary person in a card is the slug that appears most frequently
+  // (avatar link + name link both point to them). This ignores "mutual connection"
+  // mentions like "John and 3 others know this person".
+
+  function getPrimarySlug(element) {
+    const links = element.querySelectorAll('a[href*="/in/"]');
+    const counts = {};
+    for (const link of links) {
+      const slug = extractSlug(link);
+      if (slug) counts[slug] = (counts[slug] || 0) + 1;
+    }
+    let best = null;
+    let bestCount = 0;
+    for (const [slug, count] of Object.entries(counts)) {
+      if (count > bestCount) { bestCount = count; best = slug; }
+    }
+    return best;
+  }
+
   // --- Sorting ---
 
   function sortContainer(container, label) {
@@ -328,14 +348,9 @@
     const unknownItems = [];
 
     for (const item of items) {
-      const link = item.querySelector('a[href*="/in/"]');
-      if (link) {
-        const slug = extractSlug(link);
-        if (slug && isKnown(slug)) {
-          knownItems.push(item);
-        } else {
-          unknownItems.push(item);
-        }
+      const primarySlug = getPrimarySlug(item);
+      if (primarySlug && isKnown(primarySlug)) {
+        knownItems.push(item);
       } else {
         unknownItems.push(item);
       }
@@ -368,10 +383,14 @@
     }
   }
 
+  function isFeedPage() {
+    return location.pathname === "/feed" || location.pathname === "/feed/";
+  }
+
   function sortKnownToTop() {
-    // Strategy: walk up from each processed name link, trying every ancestor
-    // as a potential list container. A valid container has 2+ direct children
-    // that each contain a profile link. Pick the deepest one that qualifies.
+    // Don't reorder the news feed
+    if (isFeedPage()) return;
+
     const processed = document.querySelectorAll('a[data-likp-processed="true"]');
     debugLog("sortKnownToTop: " + processed.length + " processed links");
 
@@ -429,8 +448,14 @@
   async function fetchKnownFromAllPages() {
     if (fetchingPages) return;
     if (!isMutualConnectionsPage()) return;
-    fetchingPages = true;
 
+    // Check if cross-page search is enabled
+    const settings = await new Promise((r) =>
+      chrome.storage.sync.get("settings", (res) => r(res.settings || {}))
+    );
+    if (!settings.crossPageSearch) return;
+
+    fetchingPages = true;
     debugLog("pagination: scanning all pages for known people...");
 
     // Find total page count from pagination buttons on current page
@@ -472,6 +497,36 @@
       fill.style.width = Math.round((completedPages / totalPages) * 100) + "%";
     }
 
+    // Find the list container NOW before async fetches (it may get re-rendered later)
+    // Don't rely on processed flags — just find any element with 3+ children containing profile links
+    let container = null;
+    const allPageLinks = document.querySelectorAll('a[href*="/in/"]');
+    for (const link of allPageLinks) {
+      let el = link.parentElement;
+      let depth = 0;
+      while (el && depth < 15) {
+        if (el === document.body) break;
+        let childrenWithLinks = 0;
+        for (const child of el.children) {
+          if (child.querySelector('a[href*="/in/"]')) childrenWithLinks++;
+        }
+        if (childrenWithLinks >= 3) {
+          container = el;
+          break;
+        }
+        el = el.parentElement;
+        depth++;
+      }
+      if (container) break;
+    }
+
+    if (!container) {
+      debugLog("pagination: could not find list container before fetching, aborting");
+      fetchingPages = false;
+      return;
+    }
+    debugLog("pagination: found container before fetch: " + container.tagName + "." + container.className.split(" ")[0] + " with " + container.children.length + " children");
+
     // Fetch all other pages in parallel
     const knownCards = []; // {slug, element}
     const seenSlugs = new Set();
@@ -512,18 +567,51 @@
           return;
         }
 
+        // Find all profile links anywhere in the remote container
+        const remoteProfileLinks = remoteContainer.querySelectorAll('a[href*="/in/"]');
+        debugLog("pagination: page " + page + " - container has " + remoteContainer.children.length + " children, " + remoteProfileLinks.length + " profile links");
+
+        // Collect slugs from this page
+        const pageSlugs = new Set();
+        for (const rLink of remoteProfileLinks) {
+          const rHref = rLink.getAttribute("href") || "";
+          const rMatch = rHref.match(/\/in\/([a-zA-Z0-9\-_%]+)/);
+          if (rMatch) pageSlugs.add(decodeURIComponent(rMatch[1]).replace(/\/+$/, "").toLowerCase());
+        }
+        debugLog("pagination: page " + page + " slugs: " + [...pageSlugs].slice(0, 5).join(", ") + (pageSlugs.size > 5 ? "..." : ""));
+
         for (const child of remoteContainer.children) {
-          const link = child.querySelector('a[href*="/in/"]');
-          if (!link) continue;
-          const href = link.href || link.getAttribute("href") || "";
-          const match = href.match(/\/in\/([a-zA-Z0-9\-_%]+)/);
-          if (!match) continue;
-          const slug = decodeURIComponent(match[1]).replace(/\/+$/, "").toLowerCase();
-          if (!isKnown(slug)) continue;
-          if (seenSlugs.has(slug)) continue;
-          seenSlugs.add(slug);
-          debugLog("pagination: found known person " + slug + " on page " + page);
-          knownCards.push({ slug, element: child });
+          // Collect all unique slugs in this card
+          const links = child.querySelectorAll('a[href*="/in/"]');
+          const cardSlugs = new Set();
+          for (const link of links) {
+            const href = link.getAttribute("href") || "";
+            const match = href.match(/\/in\/([a-zA-Z0-9\-_%]+)/);
+            if (match) cardSlugs.add(decodeURIComponent(match[1]).replace(/\/+$/, "").toLowerCase());
+          }
+          // The card's primary person is the slug that appears most frequently
+          // (name link + avatar link both point to the same person)
+          const slugCounts = {};
+          for (const link of links) {
+            const href = link.getAttribute("href") || "";
+            const match = href.match(/\/in\/([a-zA-Z0-9\-_%]+)/);
+            if (match) {
+              const s = decodeURIComponent(match[1]).replace(/\/+$/, "").toLowerCase();
+              slugCounts[s] = (slugCounts[s] || 0) + 1;
+            }
+          }
+          // Primary person = most linked slug in the card
+          let primarySlug = null;
+          let maxCount = 0;
+          for (const [s, c] of Object.entries(slugCounts)) {
+            if (c > maxCount) { maxCount = c; primarySlug = s; }
+          }
+          if (!primarySlug) continue;
+          if (!isKnown(primarySlug)) continue;
+          if (seenSlugs.has(primarySlug)) continue;
+          seenSlugs.add(primarySlug);
+          debugLog("pagination: found known person " + primarySlug + " on page " + page);
+          knownCards.push({ slug: primarySlug, element: child });
         }
       } catch (e) {
         debugLog("pagination: error fetching page " + page + ": " + e.message);
@@ -553,30 +641,9 @@
       return;
     }
 
-    // Find the list container on the current page
-    const allProcessed = document.querySelectorAll('a[data-likp-processed="true"]');
-    let container = null;
-    for (const link of allProcessed) {
-      let el = link.parentElement;
-      let depth = 0;
-      while (el && depth < 15) {
-        if (el === document.body) break;
-        let childrenWithLinks = 0;
-        for (const child of el.children) {
-          if (child.querySelector('a[href*="/in/"]')) childrenWithLinks++;
-        }
-        if (childrenWithLinks >= 3) {
-          container = el;
-          break;
-        }
-        el = el.parentElement;
-        depth++;
-      }
-      if (container) break;
-    }
-
-    if (!container) {
-      debugLog("pagination: could not find list container on current page");
+    // Re-verify container is still in the DOM (LinkedIn may have re-rendered)
+    if (!document.body.contains(container)) {
+      debugLog("pagination: container was removed from DOM during fetch, aborting");
       fetchingPages = false;
       return;
     }
@@ -584,9 +651,16 @@
     // Insert the cards at the top of the container
     let injectedCount = 0;
     for (const { slug, element } of knownCards) {
-      // Skip if already on this page
-      if (document.querySelector(`a[href*="/in/${CSS.escape(slug)}"]`)) {
-        debugLog("pagination: skipping " + slug + " (already on page)");
+      // Skip if this person is already the primary subject of a card in the results
+      let alreadyInResults = false;
+      for (const child of container.children) {
+        if (getPrimarySlug(child) === slug) {
+          alreadyInResults = true;
+          break;
+        }
+      }
+      if (alreadyInResults) {
+        debugLog("pagination: skipping " + slug + " (already a primary result)");
         continue;
       }
 
@@ -610,7 +684,6 @@
 
     if (injectedCount > 0) {
       debugLog("pagination: done, injected " + injectedCount + " cards");
-      // Re-scan to apply badges, buttons, and sorting
       scanPage();
     }
 
@@ -668,7 +741,6 @@
     await loadKnown();
     debugLog("init: loaded " + knownPeople.size + " known people, url: " + location.href);
     scanPage();
-    // Wait a moment for the page to fully render before fetching other pages
     setTimeout(fetchKnownFromAllPages, 1500);
     startObserver();
     startUrlWatcher();

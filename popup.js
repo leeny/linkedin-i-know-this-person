@@ -105,6 +105,22 @@
     }
   });
 
+  // Settings toggle
+  const crossPageToggle = document.getElementById("cross-page-toggle");
+
+  chrome.storage.sync.get("settings", (result) => {
+    const settings = result.settings || {};
+    crossPageToggle.checked = !!settings.crossPageSearch;
+  });
+
+  crossPageToggle.addEventListener("change", () => {
+    chrome.storage.sync.get("settings", (result) => {
+      const settings = result.settings || {};
+      settings.crossPageSearch = crossPageToggle.checked;
+      chrome.storage.sync.set({ settings });
+    });
+  });
+
   // Init
   loadPeople();
 })();

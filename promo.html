@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Know This Person — Promo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #f3f2ef;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .card {
+    width: 1200px;
+    height: 628px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    display: flex;
+    overflow: hidden;
+  }
+
+  .left {
+    flex: 1;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .icon-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #4caf50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .chrome-badge {
+    font-size: 13px;
+    color: #666;
+    background: #f0f0f0;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-size: 42px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+  }
+
+  h1 span {
+    color: #4caf50;
+  }
+
+  .subtitle {
+    font-size: 20px;
+    color: #666;
+    line-height: 1.5;
+    max-width: 440px;
+  }
+
+  .features {
+    display: flex;
+    gap: 20px;
+    margin-top: 8px;
+  }
+
+  .feature {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #444;
+    font-weight: 500;
+  }
+
+  .feature .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4caf50;
+    flex-shrink: 0;
+  }
+
+  /* Right side — mock LinkedIn UI */
+  .right {
+    width: 440px;
+    background: #f8faf8;
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    border-left: 1px solid #e8e8e8;
+  }
+
+  .mock-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: #2e7d32;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .person-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    transition: all 0.2s;
+  }
+
+  .person-card.known {
+    border-left: 3px solid #4caf50;
+    background: rgba(76, 175, 80, 0.04);
+  }
+
+  .person-card.unknown {
+    opacity: 0.5;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 18px;
+    color: white;
+  }
+
+  .person-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .person-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4caf50;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+  }
+
+  .person-title {
+    font-size: 13px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: #e0e0e0;
+  }
+
+  .divider-text {
+    font-size: 11px;
+    color: #bbb;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="left">
+      <div class="badge-row">
+        <div class="icon-circle">&#10003;</div>
+        <span class="chrome-badge">Chrome Extension</span>
+      </div>
+      <h1>I Know <span>This</span> Person</h1>
+      <p class="subtitle">
+        Mark the people you actually know on LinkedIn.
+        They get sorted to the top, everywhere.
+      </p>
+      <div class="features">
+        <div class="feature"><div class="dot"></div>Green badges</div>
+        <div class="feature"><div class="dot"></div>Auto-sort</div>
+        <div class="feature"><div class="dot"></div>Cross-page</div>
+        <div class="feature"><div class="dot"></div>Syncs</div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="mock-header">Mutual connections</div>
+
+      <div class="person-card known">
+        <div class="avatar" style="background:#5b86e5;">S</div>
+        <div class="person-info">
+          <div class="person-name">Sarah Chen <span class="check">&#10003;</span></div>
+          <div class="person-title">Engineering Manager @ Stripe</div>
+        </div>
+      </div>
+
+      <div class="person-card known">
+        <div class="avatar" style="background:#e67e22;">M</div>
+        <div class="person-info">
+          <div class="person-name">Marcus Rivera <span class="check">&#10003;</span></div>
+          <div class="person-title">Staff Engineer @ Airbnb</div>
+        </div>
+      </div>
+
+      <div class="person-card known">
+        <div class="avatar" style="background:#9b59b6;">A</div>
+        <div class="person-info">
+          <div class="person-name">Ava Patel <span class="check">&#10003;</span></div>
+          <div class="person-title">Product Lead @ Figma</div>
+        </div>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-text">others</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="person-card unknown">
+        <div class="avatar" style="background:#bbb;">J</div>
+        <div class="person-info">
+          <div class="person-name">Jordan Taylor</div>
+          <div class="person-title">Software Engineer @ Meta</div>
+        </div>
+      </div>
+
+      <div class="person-card unknown">
+        <div class="avatar" style="background:#bbb;">K</div>
+        <div class="person-info">
+          <div class="person-name">Kim Nakamura</div>
+          <div class="person-title">Data Scientist @ Netflix</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
