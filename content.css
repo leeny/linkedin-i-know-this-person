@@ -21,8 +21,22 @@
 *:hover > .likp-toggle-btn,
 *:hover > * > .likp-toggle-btn,
 *:hover > * > * > .likp-toggle-btn,
+*:hover > * > * > * > .likp-toggle-btn,
+*:hover > * > * > * > * > .likp-toggle-btn,
 .likp-toggle-btn:focus,
 .likp-toggle-btn.likp-active {
+  opacity: 1;
+}
+
+/* On feed posts the nesting is too deep for hover selectors, so just always show */
+.feed-shared-actor .likp-toggle-btn,
+.update-components-actor .likp-toggle-btn {
+  opacity: 0.4;
+}
+.feed-shared-actor:hover .likp-toggle-btn,
+.update-components-actor:hover .likp-toggle-btn,
+.feed-shared-actor .likp-toggle-btn.likp-active,
+.update-components-actor .likp-toggle-btn.likp-active {
   opacity: 1;
 }
 
@@ -50,6 +64,14 @@
   vertical-align: middle;
   line-height: 1;
   flex-shrink: 0;
+}
+
+/* Override LinkedIn's truncation so badges aren't clipped in feed posts */
+a:has(> .likp-badge) {
+  overflow: visible !important;
+}
+a:has(> .likp-badge) > span {
+  overflow: visible !important;
 }
 
 /* ===== Green highlight on known person's card ===== */
