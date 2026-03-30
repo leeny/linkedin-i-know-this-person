@@ -9,7 +9,7 @@ A Chrome extension that helps you mark people you actually know on LinkedIn, so 
 - **Mark people you know** — A small toggle button appears next to every person's name on LinkedIn. Click it to mark them.
 - **Visual indicators** — Known people get a green checkmark badge and a subtle green highlight on their card, so they stand out at a glance.
 - **Sort to top** — On any page with a list of people (search results, mutual connections, People You May Know), known people are automatically sorted to the top.
-- **Cross-page search** — On mutual connections pages, the extension fetches all pages of results in the background and pulls anyone you know to the top of page 1, even if they were on page 7.
+- **Cross-page search (opt-in)** — On mutual connections pages, the extension can fetch all pages of results in the background and pull anyone you know to the top of page 1. Enable this in the popup settings. Note: this fetches LinkedIn pages in the background, which may go against LinkedIn's terms of service.
 - **Profile page button** — When viewing someone's profile, a prominent "Mark as Known" button appears so you can tag them.
 - **Popup** — Click the extension icon to see a searchable list of everyone you've marked, with quick links to their profiles.
 - **Syncs across devices** — Data is stored in Chrome's sync storage, so your marks follow you to any Chrome instance where you're signed in.
@@ -30,7 +30,7 @@ The extension runs a content script on LinkedIn that:
 2. Injects a toggle button next to each person's name
 3. Stores marked people in `chrome.storage.sync` (slug + display name)
 4. Uses a MutationObserver to handle LinkedIn's dynamic content loading
-5. On mutual connections pages, fetches other pages in the background to find known people across all results
+5. Optionally fetches other pages in the background to find known people across all results (off by default)
 
 ## Privacy
 
@@ -38,7 +38,7 @@ The extension runs a content script on LinkedIn that:
 - **No external servers** — all data stays in Chrome's sync storage (synced via your Google account)
 - **No tracking or analytics** — the extension doesn't phone home
 - **Minimal permissions** — only requests `storage` access
-- The extension fetches other LinkedIn pages using your existing session to find known people across paginated results. This is done with a staggered request pattern to be respectful of LinkedIn's servers.
+- The extension can optionally fetch other LinkedIn pages using your existing session to find known people across paginated results. This feature is off by default and can be enabled in the popup settings.
 
 ## License
 
