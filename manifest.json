@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "LinkedIn — I Know This Person",
-  "version": "1.3.4",
-  "description": "Mark people you actually know on LinkedIn. Green badges, sorted to the top.",
+  "version": "1.3.5",
+  "description": "Mark people you actually know on LinkedIn so you can find mutual connections who can actually make intros.",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup.html",
