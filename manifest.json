@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "LinkedIn — I Know This Person",
-  "version": "1.3.5",
-  "description": "Mark people you actually know on LinkedIn so you can find mutual connections who can actually make intros.",
+  "version": "1.3.6",
+  "description": "Mark the people you actually know on LinkedIn so you can find connections who can make useful intros.",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup.html",
