@@ -2,7 +2,7 @@
 
 ![I Know This Person](promo.png)
 
-A Chrome extension that helps you mark people you actually know on LinkedIn, so when you're looking at mutual connections, you can instantly find the ones who can actually make intros.
+Chrome extension for LinkedIn. Mark people you actually know. They get sorted to the top of every mutual connections page.
 
 ## What it does
 
